@@ -153,7 +153,7 @@ std::vector<Rank> getMajsoulRanks() {
         {Server::MAJSOUL, MajsoulRoom::JADE, "Saint 2", 3000, 6000, {15+110, 5+55, -5, -15-225}},
         {Server::MAJSOUL, MajsoulRoom::JADE, "Saint 3", 4500, 9000, {15+110, 5+55, -5, -15-240}},
 
-        {Server::MAJSOUL, MajsoulRoom::JADE, "Celestial", 4500, 1000*1000*1000, {15+110, 5+55, -5, -15-240}},
+        {Server::MAJSOUL, MajsoulRoom::JADE, "Celestial", 4500, 1000*1000*1000, {15+110, 5+55, -5, -15-240}}, // as Saint 3, for simplicity
     };
 }
 
@@ -211,7 +211,7 @@ std::vector<double> getWinProbabilities(const std::vector<Rating>& r) {
     if (n == 2) {
         const auto& a = r[0];
         const auto& b = r[1];
-        double result = phi((a.mu - b.mu) / sqrt(2.0 * BETA * BETA * a.sigma * a.sigma * b.sigma * b.sigma));
+        double result = phi((a.mu - b.mu) / sqrt(2.0 * BETA * BETA + a.sigma * a.sigma + b.sigma * b.sigma));
         return {result, 1.0 - result};
     }
 
@@ -223,7 +223,7 @@ std::vector<double> getWinProbabilities(const std::vector<Rating>& r) {
             }
             const auto& a = r[i];
             const auto& b = r[j];
-            double p = phi((a.mu - b.mu) / sqrt(2.0 * BETA * BETA * a.sigma * a.sigma * b.sigma * b.sigma));
+            double p = phi((a.mu - b.mu) / sqrt(2.0 * BETA * BETA + a.sigma * a.sigma + b.sigma * b.sigma));
             pp.push_back(p);
         }
     }
@@ -269,7 +269,7 @@ std::vector<int> generateRandomPlaces(const std::vector<Rating>& r) {
     double s = 0.0;
     while (true) {
         s += wp[i];
-        if (s >= randVal) {
+        if (s >= randVal || i == n - 1) { // in case of floating point errors
             break;
         }
         i++;
