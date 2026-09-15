@@ -171,12 +171,14 @@ struct Player {
     std::vector<int> rankId = {0, 0};
     std::vector<int> curPt = {0, 0};
     std::vector<int> gameCnt = {0, 0};
+    std::vector<std::vector<int>> placesCnts = {{0, 0, 0, 0}, {0, 0, 0, 0}};
 
     void changePt(const Server server, const Room room, const int place) {
         const Rank& curRank = RANKS_BY_SERVER[server][rankId[server]];
         assert(curRank.room == room);
         curPt[server] += curRank.ptDelta[place];
         gameCnt[server]++;
+        placesCnts[server][place]++;
         if (curPt[server] >= curRank.totalPt) {
             rankId[server]++;
             const Rank& nextRank = RANKS_BY_SERVER[server][rankId[server]];
@@ -327,14 +329,24 @@ void printPlayers(std::vector<Player> players) {
             const int rankId = player.rankId[serverId];
             const Rank& rank = RANKS_BY_SERVER[serverId][rankId];
             std::cout << "  Player " << player.id << "/" << NUM_PLAYERS << "(" << player.rating.mu << "): ";
-            std::cout << "[" << rank.name << " (" << player.curPt[serverId] << "/" << rank.totalPt << "), " << player.gameCnt[serverId] << "g] ";
+            std::cout << "[" << rank.name << " (" << player.curPt[serverId] << "/" << rank.totalPt << "), " << player.gameCnt[serverId] << "g, ";
+            for (int place = 0; place < 4; place++) {
+                if (place > 0) std::cout << '-';
+                std::cout << player.placesCnts[serverId][place];
+            }
+            std::cout << "] ";
             for (int otherServerId = 0; otherServerId < 2; otherServerId++) {
                 if (otherServerId == serverId) {
                     continue;
                 }
                 const int otherRankId = player.rankId[otherServerId];
                 const Rank& otherRank = RANKS_BY_SERVER[otherServerId][otherRankId];
-                std::cout << "[" << otherRank.name << " (" << player.curPt[otherServerId] << "/" << otherRank.totalPt << "), " << player.gameCnt[otherServerId] << "g] ";
+                std::cout << "[" << otherRank.name << " (" << player.curPt[otherServerId] << "/" << otherRank.totalPt << "), " << player.gameCnt[otherServerId] << "g, ";
+                for (int place = 0; place < 4; place++) {
+                    if (place > 0) std::cout << '-';
+                    std::cout << player.placesCnts[otherServerId][place];
+                }
+                std::cout << "] ";
             }
             std::cout << std::endl;
         }
